@@ -1,7 +1,7 @@
 {
   "name": "Viaja Claro — Copiloto de Ruta",
   "short_name": "Viaja Claro",
-  "description": "Evaluador rentable para inDrive, SerVIP, Uber y DiDi",
+  "description": "Evaluador rentable para viajes",
   "start_url": "/viaja-claro-pro/",
   "scope": "/viaja-claro-pro/",
   "display": "standalone",
@@ -10,8 +10,8 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f2942'/%3E%3Ccircle cx='256' cy='256' r='165' fill='%23f5b700'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23ffe680' stroke-width='10'/%3E%3Ctext x='256' y='318' font-size='210' font-weight='bold' text-anchor='middle' fill='%230f2942' font-family='Arial,sans-serif'%3E%24%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
