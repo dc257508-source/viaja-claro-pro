@@ -1,0 +1,19 @@
+{
+  "name": "Viaja Claro — Copiloto de Ruta",
+  "short_name": "Viaja Claro",
+  "description": "Evaluador rentable para inDrive, SerVIP, Uber y DiDi",
+  "start_url": "/viaja-claro-pro/",
+  "scope": "/viaja-claro-pro/",
+  "display": "standalone",
+  "background_color": "#0f2942",
+  "theme_color": "#0f2942",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
