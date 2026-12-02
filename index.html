@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viaja Claro — Copiloto Rentable de Ruta</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f2942;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --yellow: #ca8a04;
+      --yellow-bg: #fef9c3;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --gold: #d97706;
+      --gold-border: #f59e0b;
+      --gold-bg: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      --gold-cta: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      max-width: 560px;
+      margin-inline: auto;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f2942 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.15);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(254, 240, 138, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .brand-text { text-align: left; }
+    header h1 { margin: 0; font-size: 1.38rem; letter-spacing: -0.3px; line-height: 1.15; }
+    header p { margin: 4px 0 0; font-size: 0.8rem; color: #e0f2fe; }
+
+    .spinning-coin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      color: #451a03;
+      font-weight: 900;
+      font-size: 1.05rem;
+      border: 2px solid #fef9c3;
+      box-shadow: 0 0 10px rgba(254, 240, 138, 0.85);
+      animation: spinCoin 1.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spinCoin {
+      0% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    .trial-banner {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .trial-banner.expired {
+      background: var(--red-bg);
+      border-color: #fca5a5;
+      color: var(--red);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 9px 2px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 0;
+    }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .lock-overlay {
+      background: var(--card);
+      border: 2px solid var(--red);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .plat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+    .plat-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plat-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .scale-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding: 9px;
+      border-radius: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      line-height: 1.35;
+    }
+    .scale-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-dark { background: var(--primary); color: #ffffff; }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-gold-cta {
+      background: var(--gold-cta);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      border: 1px solid #fca5a5;
+      color: var(--red);
+    }
+
+    .bid-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .bid-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .semaforo-box {
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 2px solid var(--border);
+      display: none;
+    }
+    .sem-green { background: var(--green-bg); border-color: var(--green); }
+    .sem-yellow { background: var(--yellow-bg); border-color: var(--yellow); }
+    .sem-red { background: var(--red-bg); border-color: var(--red); }
+    .sem-gold {
+      background: var(--gold-bg);
+      border: 2.5px solid var(--gold-border);
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.28);
+    }
+
+    .vip-coin-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%);
+      color: #fffbeb;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #fde68a;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.3px;
+      box-shadow: 0 3px 12px rgba(180, 83, 9, 0.35);
+      cursor: pointer;
+      text-align: center;
+    }
+    .sem-gold .vip-coin-banner { display: flex; }
+
+    .sem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .sem-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green); color: #ffffff; }
+    .badge-yellow { background: var(--yellow); color: #ffffff; }
+    .badge-red { background: var(--red); color: #ffffff; }
+    .badge-gold {
+      background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35);
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(71, 85, 105, 0.25);
+    }
+    .stat-line:last-child { border-bottom: none; }
+    .sugerencia-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.42;
+    }
+
+    .comp-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .comp-card.winner { border: 2px solid var(--green); background: var(--green-bg); }
+    .trip-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+    .note { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+    .plan-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--card-soft);
+      margin-bottom: 10px;
+    }
+    .plan-highlight { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+    .promo-preview {
+      background: var(--card-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      white-space: pre-line;
+      color: var(--text);
+      margin-top: 8px;
+    }
+    .legal-footer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-row">
+      <div class="logo-badge" aria-hidden="true">
+        <span class="spinning-coin">$</span>
+      </div>
+      <div class="brand-text">
+        <h1>Viaja Claro</h1>
+        <p>inDrive &amp; SerVIP (Contraoferta) • Uber &amp; DiDi (Burbuja)</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="bannerPrueba" class="trial-banner">
+    🎁 Prueba gratuita de 3 días activa • Luego $5 (1 mes) o $12 (3 meses)
+  </div>
+
+  <!-- PANTALLA DE BLOQUEO CUANDO VENCE LA PRUEBA O NO ESTÁ ACTIVADO -->
+  <div id="bloqueoAcceso" class="lock-overlay">
+    <h2 style="justify-content:center; color:var(--red); margin-top:0;">🔒 Acceso Pausado / Prueba Vencida</h2>
+    <p class="note" style="margin-top:4px;">
+      Tu prueba gratuita de 3 días finalizó. Activa tu suscripción por <strong>Yappy (63507183)</strong> y solicita tu código de activación por WhatsApp para continuar evaluando tus carreras.
+    </p>
+    <label style="text-align:left;">Código de activación / renovación</label>
+    <input type="text" id="codigoBloqueo" placeholder="Ej: VC-MES5 o VC-3M12" />
+    <button class="btn btn-green" onclick="activarConCodigo('codigoBloqueo')">Activar / Renovar acceso</button>
+    <button class="btn btn-dark" onclick="irAPagosWhatsApp()">Solicitar activación por WhatsApp</button>
+  </div>
+
+  <div id="appContenedor">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-evaluar', this)">Evaluar</button>
+      <button class="tab-btn" onclick="openTab('tab-comparar', this)">Comparar</button>
+      <button class="tab-btn" onclick="openTab('tab-vehiculo', this)">Mi Carro</button>
+      <button class="tab-btn" onclick="openTab('tab-jornada', this)">Jornada</button>
+      <button class="tab-btn" onclick="openTab('tab-planes', this)">Plan / QR</button>
+    </div>
+
+    <!-- SECCIÓN 1: EVALUAR CARRERA -->
+    <div id="tab-evaluar" class="section active">
+      <div class="card">
+        <h2>1. Plataforma y Tipo de Oferta</h2>
+        <div class="plat-grid">
+          <button class="plat-btn selected" onclick="selectPlataforma('inDrive (Contraoferta)', 11, 'subasta', this)">inDrive (Subir oferta)</button>
+          <button class="plat-btn" onclick="selectPlataforma('SerVIP (Contraoferta)', 12, 'subasta', this)">SerVIP (Subir oferta)</button>
+          <button class="plat-btn" onclick="selectPlataforma('Uber (Burbuja)', 22, 'burbuja', this)">Uber (Burbuja)</button>
+          <button class="plat-btn" onclick="selectPlataforma('DiDi (Burbuja)', 18, 'burbuja', this)">DiDi (Burbuja)</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Comisión estimada (%)</label>
+            <input type="number" id="platComision" value="11" step="0.5" oninput="evaluarViaje()" />
+          </div>
+          <div>
+            <label>Meta Verde ($/km libre)</label>
+            <input type="number" id="metaPorKm" value="0.42" step="0.02" oninput="evaluarViaje()" />
+          </div>
+        </div>
+
+        <div class="scale-legend">
+          <div class="scale-item"><span class="dot" style="background:var(--red);"></span><span><strong>Rojo (&lt;$0.30/km):</strong> Regalas</span></div>
+          <div class="scale-item"><span class="dot" style="background:var(--yellow);"></span><span><strong>Amarillo ($0.30–$0.41):</strong> Justa</span></div>
+          <div class="scale-item"><span class="dot" style="background:var(--green);"></span><span><strong>Verde ($0.42/km):</strong> Cumples</span></div>
+          <div class="scale-item"><span class="dot" style="background:var(--gold);"></span><span><strong>Dorado (≥$0.50/km):</strong> ¡Excelente!</span></div>
+        </div>
+
+        <p class="note" style="margin-bottom:0;">
+          Cálculo aproximado y orientativo según el gasto real de tu vehículo en <strong>Mi Carro</strong> (gasolina, aceite, llantas y desgaste).
+        </p>
+
+        <div id="burbujaAviso" style="display:none;" class="sugerencia-box">
+          🫧 <strong>Modo Burbuja (Uber / DiDi):</strong> Al ver los datos de la burbuja en pantalla, ingrésalos aquí y revisa de inmediato si conviene <strong>aceptar o dejar</strong> según el semáforo (Rojo, Amarillo, Verde o Dorado VIP).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Evalúa tu Carrera</h2>
+        <label>Ruta / Referencia (Opcional)</label>
+        <input type="text" id="rutaNombre" value="Condado del Rey - Albrook Mall (Camino de Cruces)" />
+
+        <div class="grid-3">
+          <div>
+            <label>Oferta / Burbuja ($)</label>
+            <input type="number" id="tarifa" value="5.00" step="0.10" oninput="evaluarViaje()" />
+          </div>
+          <div>
+            <label>Distancia (km)</label>
+            <input type="number" id="distancia" value="9.0" step="0.1" oninput="evaluarViaje()" />
+          </div>
+          <div>
+            <label>Tiempo (min)</label>
+            <input type="number" id="minutos" value="18" step="1" oninput="evaluarViaje()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Peaje / Corredor ($)</label>
+            <select id="peajeSelect" onchange="aplicarPeaje()">
+              <option value="0">Sin peaje ($0.00)</option>
+              <option value="1.25">Tramo corto ($1.25)</option>
+              <option value="2.10">Tramo medio ($2.10)</option>
+              <option value="3.15">Tramo largo ($3.15)</option>
+            </select>
+          </div>
+          <div>
+            <label>Tope máximo subible ($)</label>
+            <input type="number" id="topeSubida" value="0" step="0.10" placeholder="0 = sin tope" oninput="evaluarViaje()" />
+          </div>
+        </div>
+
+        <input type="hidden" id="peaje" value="0" />
+
+        <div id="bidControls">
+          <label>Simular subida / contraoferta (inDrive / SerVIP):</label>
+          <div class="bid-row">
+            <button class="bid-btn" onclick="subirOferta(0.30)">+$0.30</button>
+            <button class="bid-btn" style="background:var(--green-bg); color:var(--green); border-color:var(--green);" onclick="aplicarOfertaIdeal()">A Verde ($0.42)</button>
+            <button class="bid-btn" style="background:#fef3c7; color:#b45309; border-color:#f59e0b;" onclick="aplicarOfertaDorada()">A Dorado ($0.50)</button>
+            <button class="bid-btn" onclick="subirOferta(1.00)">+$1.00</button>
+          </div>
+        </div>
+
+        <div id="semaforoBox" class="semaforo-box">
+          <div class="vip-coin-banner" onclick="agregarCarrera()" title="Toca para registrar esta carrera Dorado VIP">
+            <span class="spinning-coin">$</span>
+            <span>¡LO LOGRASTE! DORADO VIP — EXCELENTE CARRERA</span>
+            <span class="spinning-coin">$</span>
+          </div>
+          <div class="sem-header">
+            <span id="semTitulo" style="font-weight:800; font-size:0.96rem;">Evaluación</span>
+            <span id="semBadge" class="sem-badge">--</span>
+          </div>
+          <div class="stat-line">
+            <span>Oferta / Burbuja:</span>
+            <strong id="resBruto">$0.00</strong>
+          </div>
+          <div class="stat-line">
+            <span>Comisión + Peaje:</span>
+            <span id="resAppPeaje">-$0.00</span>
+          </div>
+          <div class="stat-line">
+            <span>Costo estimado carro (Gas + Mant. + Desg.):</span>
+            <span id="resCarro">-$0.00</span>
+          </div>
+          <div class="stat-line" style="font-size:0.98rem; padding-top:6px;">
+            <span><strong>Ganancia Neta Aproximada:</strong></span>
+            <strong id="resNeta">$0.00</strong>
+          </div>
+          <div class="stat-line">
+            <span>Rendimiento neto / km y hora:</span>
+            <strong id="resRatios">$0.00/km • $0.00/h</strong>
+          </div>
+          <div id="semSugerencia" class="sugerencia-box"></div>
+        </div>
+
+        <button id="btnGuardarCarrera" class="btn btn-green" onclick="agregarCarrera()">+ Guardar carrera en mi jornada</button>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: COMPARADOR SIMULTÁNEO -->
+    <div id="tab-comparar" class="section">
+      <div class="card">
+        <h2>Comparar Ofertas en Pantalla</h2>
+        <p class="note" style="margin-top:0;">Compara opciones de inDrive, SerVIP, Uber o DiDi según el gasto aproximado de tu vehículo.</p>
+
+        <div class="comp-card" id="compCard1">
+          <div class="grid-2">
+            <div>
+              <label style="margin-top:0;">Opción A</label>
+              <select id="c1Plat">
+                <option value="inDrive (11%)|11" selected>inDrive (11%)</option>
+                <option value="SerVIP (12%)|12">SerVIP (12%)</option>
+                <option value="Uber (22%)|22">Uber (22%)</option>
+                <option value="DiDi (18%)|18">DiDi (18%)</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Tarifa ($)</label>
+              <input type="number" id="c1Tarifa" value="5.00" step="0.25" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div><label>Km</label><input type="number" id="c1Km" value="9.0" step="0.5" /></div>
+            <div><label>Minutos</label><input type="number" id="c1Min" value="18" /></div>
+            <div><label>Peaje ($)</label><input type="number" id="c1Peaje" value="0" step="0.25" /></div>
+          </div>
+          <div id="c1Res" class="note" style="font-weight:700;"></div>
+        </div>
+
+        <div class="comp-card" id="compCard2">
+          <div class="grid-2">
+            <div>
+              <label style="margin-top:0;">Opción B</label>
+              <select id="c2Plat">
+                <option value="inDrive (11%)|11">inDrive (11%)</option>
+                <option value="SerVIP (12%)|12">SerVIP (12%)</option>
+                <option value="Uber (22%)|22" selected>Uber (22%)</option>
+                <option value="DiDi (18%)|18">DiDi (18%)</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Tarifa ($)</label>
+              <input type="number" id="c2Tarifa" value="6.50" step="0.25" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div><label>Km</label><input type="number" id="c2Km" value="9.0" step="0.5" /></div>
+            <div><label>Minutos</label><input type="number" id="c2Min" value="18" /></div>
+            <div><label>Peaje ($)</label><input type="number" id="c2Peaje" value="0" step="0.25" /></div>
+          </div>
+          <div id="c2Res" class="note" style="font-weight:700;"></div>
+        </div>
+
+        <div class="comp-card" id="compCard3">
+          <div class="grid-2">
+            <div>
+              <label style="margin-top:0;">Opción C (Opcional)</label>
+              <select id="c3Plat">
+                <option value="inDrive (11%)|11">inDrive (11%)</option>
+                <option value="SerVIP (12%)|12">SerVIP (12%)</option>
+                <option value="Uber (22%)|22">Uber (22%)</option>
+                <option value="DiDi (18%)|18" selected>DiDi (18%)</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Tarifa ($)</label>
+              <input type="number" id="c3Tarifa" value="7.20" step="0.25" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div><label>Km</label><input type="number" id="c3Km" value="9.0" step="0.5" /></div>
+            <div><label>Minutos</label><input type="number" id="c3Min" value="18" /></div>
+            <div><label>Peaje ($)</label><input type="number" id="c3Peaje" value="0" step="0.25" /></div>
+          </div>
+          <div id="c3Res" class="note" style="font-weight:700;"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="compararOfertas()">Comparar y marcar la mejor ✓</button>
+        <div id="compVeredicto" class="sugerencia-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: PERFIL DEL VEHÍCULO -->
+    <div id="tab-vehiculo" class="section">
+      <div class="card">
+        <h2>Configuración de tu Vehículo</h2>
+        <p class="note" style="margin-top:0;">
+          <strong>Apto para todo vehículo (4, 5, 7 o más pasajeros):</strong> ingresa los datos de tu carro para calcular su gasto aproximado por kilómetro.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label>Marca de tu vehículo</label>
+            <input type="text" id="vehMarca" value="Toyota" placeholder="Ej: Toyota, Hyundai, Kia, Mitsubishi..." onchange="guardarVehiculo()" />
+          </div>
+          <div>
+            <label>Modelo y motor</label>
+            <input type="text" id="vehModelo" value="Raize 1.2L" placeholder="Ej: Raize, Avanza, Xpander, Carnival..." onchange="guardarVehiculo()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Año</label>
+            <input type="number" id="vehAnio" value="2024" onchange="aplicarPerfilAuto()" />
+          </div>
+          <div>
+            <label>Capacidad de pasajeros</label>
+            <select id="vehPasajeros" onchange="guardarVehiculo()">
+              <option value="Hasta 5 pasajeros (Estándar)" selected>Hasta 5 pasajeros (Estándar)</option>
+              <option value="5 a 7 pasajeros (3 Filas / XL)">5 a 7 pasajeros (3 Filas / XL)</option>
+              <option value="8 o más pasajeros (Minivan / Panel)">8 o más pasajeros (Minivan / Panel)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>Categoría / Perfil de consumo del vehículo</label>
+          <select id="vehTipo" onchange="aplicarPerfilAuto()">
+            <option value="raize_eco" selected>Compacto / SUV 1.2L (Ej. Raize — hasta 5 pas.)</option>
+            <option value="sedan_eco">Sedán Económico 1.4L–1.6L (hasta 5 pas.)</option>
+            <option value="sedan_med">Sedán Mediano 1.8L–2.0L (hasta 5 pas.)</option>
+            <option value="suv">SUV Mediana 2.0L+ (5 pas.)</option>
+            <option value="xl_3filas">Carro Grande 3 Filas / SUV XL (5–7 pas. — Avanza, Xpander, Ertiga)</option>
+            <option value="van_grande">Carro Grande Minivan / Panel (7–12 pas. — Carnival, H1, Hiace)</option>
+            <option value="diesel">Diésel / Comercial</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Tipo de combustible</label>
+            <select id="vehCombustible" onchange="aplicarPrecioCombustible()">
+              <option value="91" selected>Gasolina 91 ($1.02/L)</option>
+              <option value="95">Gasolina 95</option>
+              <option value="diesel">Diésel</option>
+            </select>
+          </div>
+          <div>
+            <label>Precio local por galón ($)</label>
+            <input type="number" id="precioGalon" value="3.86" step="0.01" onchange="guardarVehiculo()" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Rend. (km/gal)</label>
+            <input type="number" id="kmPorGalon" value="51" step="1" onchange="guardarVehiculo()" />
+          </div>
+          <div>
+            <label>Aceite/Mant. ($/km)</label>
+            <input type="number" id="costoMant" value="0.04" step="0.005" onchange="guardarVehiculo()" />
+          </div>
+          <div>
+            <label>Llantas/Desg. ($/km)</label>
+            <input type="number" id="costoDesgaste" value="0.045" step="0.005" onchange="guardarVehiculo()" />
+          </div>
+        </div>
+
+        <div class="sugerencia-box" id="resumenCostoKm" style="margin-top:12px;">
+          Costo operativo aproximado de tu vehículo: <strong>$0.16 / km</strong>
+        </div>
+        <p class="note">
+          * Cálculo aproximado y orientativo basado en los datos ingresados del vehículo (combustible, aceite, llantas y desgaste).
+        </p>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: CIERRE DE JORNADA -->
+    <div id="tab-jornada" class="section">
+      <div class="card">
+        <h2>Resumen Aproximado del Día</h2>
+        <div class="stat-line"><span>Conductor:</span><strong id="jorConductor">No registrado</strong></div>
+        <div class="stat-line"><span>Vehículo activo:</span><strong id="jorVehiculo">Toyota Raize 1.2L (2024)</strong></div>
+        <div class="stat-line"><span>Carreras completadas:</span><strong id="jorCount">0</strong></div>
+        <div class="stat-line"><span>Kilómetros recorridos:</span><strong id="jorKm">0.0 km</strong></div>
+        <div class="stat-line"><span>Total cobrado (Bruto):</span><strong id="jorBruto">$0.00</strong></div>
+        <div class="stat-line"><span>Comisiones + Peajes:</span><span id="jorApps">-$0.00</span></div>
+        <div class="stat-line"><span>Fondo Gasolina + Aceite + Llantas/Desg.:</span><span id="jorCarro">-$0.00</span></div>
+        <div class="stat-line" style="font-size:1.05rem; padding-top:8px; color:var(--green);">
+          <span><strong>GANANCIA NETA APROXIMADA:</strong></span>
+          <strong id="jorNeta">$0.00</strong>
+        </div>
+
+        <button class="btn btn-primary" onclick="copiarWhatsApp()">Copiar reporte diario para WhatsApp</button>
+        <button class="btn btn-danger" onclick="reiniciarJornada()">Cerrar / Reiniciar día</button>
+      </div>
+
+      <div class="card">
+        <h2>Historial de Carreras de Hoy</h2>
+        <div id="listaCarreras"><p class="note">Aún no has guardado carreras hoy.</p></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: REGISTRO, PLANES Y QR A WHATSAPP -->
+    <div id="tab-planes" class="section">
+      <div class="card">
+        <h2>Registro y Activación (3 Días / Plan)</h2>
+        <p class="note" style="margin-top:0;">Ingresa tus datos para iniciar tu prueba de 3 días o activar un código de suscripción.</p>
+
+        <div class="grid-2">
+          <div>
+            <label>Nombre completo</label>
+            <input type="text" id="regNombre" placeholder="Ej: Juan Pérez" />
+          </div>
+          <div>
+            <label>Cédula / ID</label>
+            <input type="text" id="regCedula" placeholder="Ej: 8-000-0000" />
+          </div>
+        </div>
+
+        <div>
+          <label>Código de activación (opcional para prueba inicial; obligatorio al renovar)</label>
+          <input type="text" id="regCodigo" placeholder="Ej: VC-MES5 (30 días) o VC-3M12 (90 días)" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="regAcepto" />
+          <span>Acepto las condiciones de uso de <strong>Viaja Claro</strong> y comprendo que los cálculos son aproximados y orientativos según los datos de mi vehículo, que la prueba gratuita dura 3 días y que al vencer se requiere renovación por Yappy ($5/mes o $12/3 meses).</span>
+        </label>
+
+        <button class="btn btn-dark" onclick="guardarRegistro()">Guardar / Activar acceso</button>
+        <div id="regEstado" class="sugerencia-box" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Planes y Pago por Yappy</h2>
+        <div class="plan-box">
+          <strong>🎁 Prueba Gratuita: 3 Días</strong>
+          <p class="note" style="margin:4px 0 0;">Al cumplirse los 3 días, el acceso se pausa automáticamente hasta renovar.</p>
+        </div>
+        <div class="grid-2">
+          <div class="plan-box plan-highlight" style="margin-bottom:0;">
+            <strong style="color:var(--primary);">1 Mes</strong>
+            <div style="font-size:1.35rem; font-weight:800; color:var(--accent); margin:4px 0;">$5.00</div>
+            <span class="note">30 días de acceso</span>
+          </div>
+          <div class="plan-box plan-highlight" style="margin-bottom:0;">
+            <strong style="color:var(--primary);">3 Meses Seguidos</strong>
+            <div style="font-size:1.35rem; font-weight:800; color:var(--green); margin:4px 0;">$12.00</div>
+            <span class="note">90 días de acceso</span>
+          </div>
+        </div>
+
+        <label>Número / Cuenta Yappy:</label>
+        <input type="text" id="yappyCuenta" value="Yappy: 63507183" onchange="guardarYappy()" />
+
+        <label>Número de WhatsApp para el QR (con código de país 507):</label>
+        <input type="text" id="waNumero" value="50767718686" onchange="actualizarEnlaceWhatsApp()" />
+
+        <button class="btn btn-green" onclick="copiarComprobantePago()">Copiar mensaje de pago / activación para WhatsApp</button>
+      </div>
+
+      <div class="card">
+        <h2>Enlace QR Exclusivo a WhatsApp</h2>
+        <p class="note" style="margin-top:0;">Este enlace lleva únicamente a tu WhatsApp Business (<strong>50767718686</strong>) para solicitar acceso o enviar el pago por Yappy (<strong>63507183</strong>):</p>
+        <div id="textoPromo" class="promo-preview">🚀 *VIAJA CLARO*
+
+Evalúa tus ofertas de *inDrive* y *SerVIP* (contraoferta) y revisa en segundos si conviene aceptar o dejar tus burbujas de *Uber* y *DiDi* con cálculo aproximado según tu vehículo (sedán, SUV o carro grande de 5+ pasajeros).
+
+🎁 *3 días de prueba gratis* • Luego *$5.00 (1 mes)* o *$12.00 (3 meses seguidos)* por Yappy al *63507183*.
+
+📲 Escríbeme aquí para activar:
+https://wa.me/50767718686?text=Hola%2C%20quiero%20activar%20Viaja%20Claro</div>
+        <button class="btn btn-primary" onclick="copiarPromo()">Copiar texto con enlace a WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="legal-footer">
+    <strong>Aviso importante:</strong> <strong>Viaja Claro</strong> es una herramienta independiente de apoyo cuyo cálculo es <strong>aproximado y orientativo</strong> según los datos ingresados por cada conductor; no tiene afiliación ni respaldo oficial de inDrive, SerVIP, Uber o DiDi. Los datos del vehículo y la jornada se almacenan localmente en tu dispositivo.
+  </div>
+
+<script>
+  let modoActual = 'inDrive (Contraoferta)';
+  let tipoFlujo = 'subasta';
+  let ofertaIdealCalculada = 0;
+  let ofertaDoradaCalculada = 0;
+  let carreras = JSON.parse(localStorage.getItem('vcp_carreras') || '[]');
+
+  const CODIGOS_PLAN = {
+    'VC-MES5': 30,
+    'VC-3M12': 90
+  };
+
+  function num(id) {
+    const val = String(document.getElementById(id).value || '0').replace(',', '.');
+    return parseFloat(val) || 0;
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab-jornada') renderJornada();
+  }
+
+  function selectPlataforma(nombre, comisionDef, flujo, btn) {
+    modoActual = nombre;
+    tipoFlujo = flujo;
+    document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('platComision').value = comisionDef;
+    document.getElementById('bidControls').style.display = flujo === 'subasta' ? 'block' : 'none';
+    document.getElementById('burbujaAviso').style.display = flujo === 'burbuja' ? 'block' : 'none';
+    evaluarViaje();
+  }
+
+  function aplicarPeaje() {
+    document.getElementById('peaje').value = document.getElementById('peajeSelect').value;
+    evaluarViaje();
+  }
+
+  function subirOferta(monto) {
+    const tope = num('topeSubida');
+    let nueva = num('tarifa') + monto;
+    if (tope > 0 && nueva > tope) nueva = tope;
+    document.getElementById('tarifa').value = nueva.toFixed(2);
+    evaluarViaje();
+  }
+
+  function aplicarOfertaIdeal() {
+    if (ofertaIdealCalculada > 0) {
+      const tope = num('topeSubida');
+      const val = tope > 0 ? Math.min(ofertaIdealCalculada, tope) : ofertaIdealCalculada;
+      document.getElementById('tarifa').value = val.toFixed(2);
+      evaluarViaje();
+    }
+  }
+
+  function aplicarOfertaDorada() {
+    if (ofertaDoradaCalculada > 0) {
+      const tope = num('topeSubida');
+      const val = tope > 0 ? Math.min(ofertaDoradaCalculada, tope) : ofertaDoradaCalculada;
+      document.getElementById('tarifa').value = val.toFixed(2);
+      evaluarViaje();
+    }
+  }
+
+  function costoPorKmVehiculo() {
+    const galon = num('precioGalon');
+    const rend = Math.max(num('kmPorGalon'), 1);
+    const mant = num('costoMant');
+    const desg = num('costoDesgaste');
+    return (galon / rend) + mant + desg;
+  }
+
+  function calcularMetricas(tarifa, km, min, peaje, comisionPct) {
+    const cKm = costoPorKmVehiculo();
+    const metaKm = Math.max(num('metaPorKm'), 0.10);
+    const metaDoradaKm = Math.max(metaKm + 0.08, 0.50);
+    const costoCarro = km * cKm;
+    const costoComision = tarifa * (comisionPct / 100);
+    const gananciaNeta = tarifa - costoComision - peaje - costoCarro;
+    const netoPorKm = km > 0 ? gananciaNeta / km : 0;
+    const netoPorHora = min > 0 ? (gananciaNeta / min) * 60 : 0;
+
+    const factorCom = Math.max(1 - (comisionPct / 100), 0.1);
+    const metaNetaVerde = Math.max(km * metaKm, 1.50);
+    const metaNetaDorada = Math.max(km * metaDoradaKm, 1.85);
+
+    const tarifaIdeal = Math.ceil(((metaNetaVerde + peaje + costoCarro) / factorCom) * 20) / 20;
+    const tarifaDorada = Math.ceil(((metaNetaDorada + peaje + costoCarro) / factorCom) * 20) / 20;
+
+    return { tarifa, km, min, peaje, costoCarro, costoComision, gananciaNeta, netoPorKm, netoPorHora, tarifaIdeal, tarifaDorada, metaKm, metaDoradaKm };
+  }
+
+  function evaluarViaje() {
+    const tarifa = num('tarifa');
+    const km = num('distancia');
+    const min = num('minutos');
+    const peaje = num('peaje');
+    const com = num('platComision');
+    const tope = num('topeSubida');
+
+    const m = calcularMetricas(tarifa, km, min, peaje, com);
+    ofertaIdealCalculada = m.tarifaIdeal;
+    ofertaDoradaCalculada = m.tarifaDorada;
+
+    const box = document.getElementById('semaforoBox');
+    const badge = document.getElementById('semBadge');
+    const titulo = document.getElementById('semTitulo');
+    const sug = document.getElementById('semSugerencia');
+    const btnGuardar = document.getElementById('btnGuardarCarrera');
+
+    box.style.display = 'block';
+    box.className = 'semaforo-box';
+    btnGuardar.className = 'btn btn-green';
+    btnGuardar.textContent = tipoFlujo === 'burbuja' ? '+ Aceptar y guardar burbuja en jornada' : '+ Guardar carrera en mi jornada';
+
+    document.getElementById('resBruto').textContent = `$${m.tarifa.toFixed(2)}`;
+    document.getElementById('resAppPeaje').textContent = `-$${(m.costoComision + m.peaje).toFixed(2)}`;
+    document.getElementById('resCarro').textContent = `-$${m.costoCarro.toFixed(2)}`;
+    document.getElementById('resNeta').textContent = `$${m.gananciaNeta.toFixed(2)}`;
+    document.getElementById('resRatios').textContent = `$${m.netoPorKm.toFixed(2)}/km • $${m.netoPorHora.toFixed(2)}/h`;
+
+    const topeTexto = (tope > 0 && tipoFlujo === 'subasta')
+      ? `<br>📌 <strong>Tope ingresado ($${tope.toFixed(2)}):</strong> ${tope >= m.tarifaDorada ? 'Sí permite llegar a Dorado VIP.' : (tope >= m.tarifaIdeal ? 'Permite llegar a Verde, pero no a Dorado VIP.' : 'El tope queda por debajo de la meta Verde.')}`
+      : '';
+
+    if (m.gananciaNeta <= 0 || m.netoPorKm < 0.30 || m.netoPorHora < 6.00) {
+      box.classList.add('sem-red');
+      badge.className = 'sem-badge badge-red';
+      badge.textContent = tipoFlujo === 'burbuja' ? 'ROJO — DÉJALA' : 'ROJO — REGALAS';
+      titulo.textContent = `${modoActual}: No conviene`;
+      sug.innerHTML = tipoFlujo === 'subasta'
+        ? `🛑 <strong>Regalas desgaste y tiempo.</strong> Sube a <strong>$${m.tarifaIdeal.toFixed(2)}</strong> para <strong>VERDE ($${m.metaKm.toFixed(2)}/km)</strong> o a <strong>$${m.tarifaDorada.toFixed(2)}</strong> para <strong>DORADO VIP ($${m.metaDoradaKm.toFixed(2)}/km)</strong>.${topeTexto}`
+        : `🛑 <strong>Déjala pasar:</strong> está por debajo de tu margen mínimo y te deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox.`;
+    } else if (m.netoPorKm < (m.metaKm - 0.005) || m.netoPorHora < 7.50) {
+      box.classList.add('sem-yellow');
+      badge.className = 'sem-badge badge-yellow';
+      badge.textContent = tipoFlujo === 'burbuja' ? 'AMARILLO — JUSTA' : 'AMARILLO — SUBIR';
+      titulo.textContent = `${modoActual}: Aceptable / De paso`;
+      sug.innerHTML = tipoFlujo === 'subasta'
+        ? `🟡 <strong>Justa:</strong> deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox. ($${m.netoPorKm.toFixed(2)}/km). Sube a <strong>$${m.tarifaIdeal.toFixed(2)}</strong> para <strong>VERDE</strong> o a <strong>$${m.tarifaDorada.toFixed(2)}</strong> para <strong>DORADO VIP</strong>.${topeTexto}`
+        : `🟡 <strong>Justa / De paso:</strong> deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox. ($${m.netoPorKm.toFixed(2)}/km). Solo conviene si te mueve a buena zona.`;
+    } else if (m.netoPorKm >= (m.metaDoradaKm - 0.005) && m.netoPorHora >= 9.50) {
+      box.classList.add('sem-gold');
+      badge.className = 'sem-badge badge-gold';
+      badge.textContent = '🪙 DORADO — ¡LO LOGRASTE!';
+      titulo.textContent = `${modoActual}: Excelente`;
+      sug.innerHTML = `🏆 <strong>¡Lo lograste — Excelente!</strong> Deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox. (<strong>$${m.netoPorKm.toFixed(2)}/km</strong> • <strong>$${m.netoPorHora.toFixed(2)}/h</strong>).`;
+      btnGuardar.className = 'btn btn-gold-cta';
+      btnGuardar.textContent = '🪙 ¡ACEPTAR / GUARDAR DORADO VIP!';
+    } else {
+      box.classList.add('sem-green');
+      badge.className = 'sem-badge badge-green';
+      badge.textContent = tipoFlujo === 'burbuja' ? 'VERDE — ACEPTA' : 'VERDE — ¡CUMPLES!';
+      titulo.textContent = `${modoActual}: Meta cumplida`;
+      sug.innerHTML = tipoFlujo === 'subasta'
+        ? `✅ <strong>¡Cumples ($${m.metaKm.toFixed(2)}/km)!</strong> Deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox. Si quieres buscar <strong>DORADO VIP ($${m.metaDoradaKm.toFixed(2)}/km)</strong>, apunta a <strong>$${m.tarifaDorada.toFixed(2)}</strong>.${topeTexto}`
+        : `✅ <strong>¡Acéptala!</strong> Cumple tu meta de <strong>$${m.metaKm.toFixed(2)}/km</strong> y deja <strong>$${m.gananciaNeta.toFixed(2)}</strong> netos aprox.`;
+    }
+  }
+
+  function compararOfertas() {
+    const opciones = [1, 2, 3].map(i => {
+      const [plat, comStr] = document.getElementById(`c${i}Plat`).value.split('|');
+      const tarifa = num(`c${i}Tarifa`);
+      const km = num(`c${i}Km`);
+      const min = num(`c${i}Min`);
+      const peaje = num(`c${i}Peaje`);
+      document.getElementById(`compCard${i}`).classList.remove('winner');
+      if (tarifa <= 0 || km <= 0) {
+        document.getElementById(`c${i}Res`).textContent = 'Sin datos';
+        return null;
+      }
+      const m = calcularMetricas(tarifa, km, min, peaje, parseFloat(comStr));
+      document.getElementById(`c${i}Res`).innerHTML =
+        `Neta aprox.: <span style="color:var(--green)">$${m.gananciaNeta.toFixed(2)}</span> | $${m.netoPorKm.toFixed(2)}/km | $${m.netoPorHora.toFixed(2)}/h`;
+      return { idx: i, plat, ...m };
+    }).filter(Boolean);
+
+    if (!opciones.length) return;
+    opciones.sort((a, b) => b.netoPorKm - a.netoPorKm);
+    const mejor = opciones[0];
+    document.getElementById(`compCard${mejor.idx}`).classList.add('winner');
+
+    const ver = document.getElementById('compVeredicto');
+    ver.style.display = 'block';
+    ver.innerHTML = `🏆 <strong>Mejor opción aproximada: ${mejor.plat} (Opción ${mejor.idx === 1 ? 'A' : mejor.idx === 2 ? 'B' : 'C'})</strong><br>
+      Deja <strong>$${mejor.gananciaNeta.toFixed(2)}</strong> netos aprox. ($${mejor.netoPorKm.toFixed(2)}/km • $${mejor.netoPorHora.toFixed(2)}/h).`;
+  }
+
+  function aplicarPerfilAuto() {
+    const tipo = document.getElementById('vehTipo').value;
+    const anio = num('vehAnio');
+    const factorAnio = anio < 2018 ? 0.015 : 0;
+
+    if (tipo === 'raize_eco') {
+      document.getElementById('kmPorGalon').value = 51;
+      document.getElementById('costoMant').value = (0.04 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.045;
+      document.getElementById('vehPasajeros').value = 'Hasta 5 pasajeros (Estándar)';
+    } else if (tipo === 'sedan_eco') {
+      document.getElementById('kmPorGalon').value = 44;
+      document.getElementById('costoMant').value = (0.045 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.05;
+      document.getElementById('vehPasajeros').value = 'Hasta 5 pasajeros (Estándar)';
+    } else if (tipo === 'sedan_med') {
+      document.getElementById('kmPorGalon').value = 36;
+      document.getElementById('costoMant').value = (0.055 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.065;
+      document.getElementById('vehPasajeros').value = 'Hasta 5 pasajeros (Estándar)';
+    } else if (tipo === 'suv') {
+      document.getElementById('kmPorGalon').value = 28;
+      document.getElementById('costoMant').value = (0.075 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.085;
+      document.getElementById('vehPasajeros').value = 'Hasta 5 pasajeros (Estándar)';
+    } else if (tipo === 'xl_3filas') {
+      document.getElementById('kmPorGalon').value = 30;
+      document.getElementById('costoMant').value = (0.065 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.075;
+      document.getElementById('vehPasajeros').value = '5 a 7 pasajeros (3 Filas / XL)';
+    } else if (tipo === 'van_grande') {
+      document.getElementById('kmPorGalon').value = 24;
+      document.getElementById('costoMant').value = (0.085 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.095;
+      document.getElementById('vehPasajeros').value = '8 o más pasajeros (Minivan / Panel)';
+    } else if (tipo === 'diesel') {
+      document.getElementById('kmPorGalon').value = 38;
+      document.getElementById('costoMant').value = (0.065 + factorAnio).toFixed(3);
+      document.getElementById('costoDesgaste').value = 0.075;
+    }
+    guardarVehiculo();
+  }
+
+  function aplicarPrecioCombustible() {
+    const comb = document.getElementById('vehCombustible').value;
+    if (comb === '91') document.getElementById('precioGalon').value = '3.86';
+    if (comb === '95') document.getElementById('precioGalon').value = '4.05';
+    if (comb === 'diesel') document.getElementById('precioGalon').value = '3.45';
+    guardarVehiculo();
+  }
+
+  function guardarVehiculo() {
+    const datos = {
+      marca: document.getElementById('vehMarca').value,
+      modelo: document.getElementById('vehModelo').value,
+      anio: document.getElementById('vehAnio').value,
+      pasajeros: document.getElementById('vehPasajeros').value,
+      tipo: document.getElementById('vehTipo').value,
+      comb: document.getElementById('vehCombustible').value,
+      galon: document.getElementById('precioGalon').value,
+      rend: document.getElementById('kmPorGalon').value,
+      mant: document.getElementById('costoMant').value,
+      desg: document.getElementById('costoDesgaste').value
+    };
+    localStorage.setItem('vcp_vehiculo_v5', JSON.stringify(datos));
+    document.getElementById('resumenCostoKm').innerHTML =
+      `Costo operativo aproximado de tu vehículo (${datos.pasajeros}): <strong>$${costoPorKmVehiculo().toFixed(2)} / km</strong>`;
+    evaluarViaje();
+  }
+
+  function cargarVehiculo() {
+    const saved = JSON.parse(localStorage.getItem('vcp_vehiculo_v5') || 'null');
+    if (saved) {
+      document.getElementById('vehMarca').value = saved.marca || 'Toyota';
+      document.getElementById('vehModelo').value = saved.modelo || 'Raize 1.2L';
+      document.getElementById('vehAnio').value = saved.anio || '2024';
+      document.getElementById('vehPasajeros').value = saved.pasajeros || 'Hasta 5 pasajeros (Estándar)';
+      document.getElementById('vehTipo').value = saved.tipo || 'raize_eco';
+      document.getElementById('vehCombustible').value = saved.comb || '91';
+      document.getElementById('precioGalon').value = saved.galon || '3.86';
+      document.getElementById('kmPorGalon').value = saved.rend || '51';
+      document.getElementById('costoMant').value = saved.mant || '0.04';
+      document.getElementById('costoDesgaste').value = saved.desg || '0.045';
+    }
+    const pas = document.getElementById('vehPasajeros').value;
+    document.getElementById('resumenCostoKm').innerHTML =
+      `Costo operativo aproximado de tu vehículo (${pas}): <strong>$${costoPorKmVehiculo().toFixed(2)} / km</strong>`;
+  }
+
+  function agregarCarrera() {
+    const tarifa = num('tarifa');
+    const km = num('distancia');
+    const min = num('minutos');
+    const peaje = num('peaje');
+    const com = num('platComision');
+    const ruta = document.getElementById('rutaNombre').value.trim() || 'Carrera sin ruta';
+
+    if (tarifa <= 0 || km <= 0) {
+      alert('Ingresa la tarifa y los kilómetros de la carrera.');
+      return;
+    }
+
+    const m = calcularMetricas(tarifa, km, min, peaje, com);
+    carreras.push({
+      hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      plataforma: modoActual,
+      ruta,
+      ...m
+    });
+    localStorage.setItem('vcp_carreras', JSON.stringify(carreras));
+    alert(`✅ Carrera guardada (${modoActual}: $${m.gananciaNeta.toFixed(2)} netos aproximados).`);
+  }
+
+  function renderJornada() {
+    const reg = JSON.parse(localStorage.getItem('vcp_registro') || 'null');
+    document.getElementById('jorConductor').textContent = reg ? `${reg.nombre} (${reg.cedula})` : 'No registrado';
+
+    const marca = document.getElementById('vehMarca').value.trim();
+    const modelo = document.getElementById('vehModelo').value.trim();
+    const anio = document.getElementById('vehAnio').value;
+    const pas = document.getElementById('vehPasajeros').value;
+    document.getElementById('jorVehiculo').textContent = (marca || modelo) ? `${marca} ${modelo} (${anio}) • ${pas}` : `Toyota Raize 1.2L (2024)`;
+
+    let km = 0, bruto = 0, apps = 0, carro = 0, neta = 0;
+    const lista = document.getElementById('listaCarreras');
+    lista.innerHTML = '';
+
+    if (!carreras.length) {
+      lista.innerHTML = '<p class="note">Aún no has guardado carreras hoy.</p>';
+    }
+
+    carreras.forEach(c => {
+      km += c.km; bruto += c.tarifa; apps += (c.costoComision + c.peaje); carro += c.costoCarro; neta += c.gananciaNeta;
+      const div = document.createElement('div');
+      div.className = 'trip-item';
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span><span class="pill">${c.plataforma}</span> <strong>${c.ruta}</strong></span>
+          <span style="color:var(--muted);">${c.hora}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>Cobrado: $${c.tarifa.toFixed(2)} (${c.km} km)</span>
+          <strong style="color:${c.gananciaNeta >= 0 ? 'var(--green)' : 'var(--red)'};">Neta aprox.: $${c.gananciaNeta.toFixed(2)}</strong>
+        </div>
+      `;
+      lista.appendChild(div);
+    });
+
+    document.getElementById('jorCount').textContent = carreras.length;
+    document.getElementById('jorKm').textContent = `${km.toFixed(1)} km`;
+    document.getElementById('jorBruto').textContent = `$${bruto.toFixed(2)}`;
+    document.getElementById('jorApps').textContent = `-$${apps.toFixed(2)}`;
+    document.getElementById('jorCarro').textContent = `-$${carro.toFixed(2)}`;
+    document.getElementById('jorNeta').textContent = `$${neta.toFixed(2)}`;
+  }
+
+  function copiarWhatsApp() {
+    if (!carreras.length) {
+      alert('Guarda al menos una carrera para generar el resumen.');
+      return;
+    }
+    let km = 0, bruto = 0, apps = 0, carro = 0, neta = 0;
+    carreras.forEach(c => {
+      km += c.km; bruto += c.tarifa; apps += (c.costoComision + c.peaje); carro += c.costoCarro; neta += c.gananciaNeta;
+    });
+    const texto = `📊 *RESUMEN JORNADA — VIAJA CLARO*\n` +
+      `👤 Conductor: ${document.getElementById('jorConductor').textContent}\n` +
+      `🚗 Vehículo: ${document.getElementById('jorVehiculo').textContent}\n` +
+      `🏁 Carreras: ${carreras.length} | Distancia: ${km.toFixed(1)} km\n` +
+      `💵 Cobrado Bruto: $${bruto.toFixed(2)}\n` +
+      `📱 Comisiones + Peajes: -$${apps.toFixed(2)}\n` +
+      `⛽ Fondo Gasolina + Aceite + Llantas: -$${carro.toFixed(2)}\n` +
+      `✅ *GANANCIA NETA APROXIMADA: $${neta.toFixed(2)}*`;
+
+    navigator.clipboard.writeText(texto).then(() => {
+      alert('📋 Reporte diario copiado. Pégalo en WhatsApp.');
+    });
+  }
+
+  function reiniciarJornada() {
+    if (confirm('¿Seguro que deseas borrar las carreras de hoy para iniciar una nueva jornada?')) {
+      carreras = [];
+      localStorage.setItem('vcp_carreras', '[]');
+      renderJornada();
+    }
+  }
+
+  function guardarRegistro() {
+    const nombre = document.getElementById('regNombre').value.trim();
+    const cedula = document.getElementById('regCedula').value.trim();
+    const codigo = document.getElementById('regCodigo').value.trim().toUpperCase();
+    const acepto = document.getElementById('regAcepto').checked;
+
+    if (!nombre || !cedula) {
+      alert('Ingresa tu nombre completo y cédula o ID.');
+      return;
+    }
+    if (!acepto) {
+      alert('Debes aceptar las condiciones de uso.');
+      return;
+    }
+
+    const existente = JSON.parse(localStorage.getItem('vcp_registro') || 'null');
+    let venceEn = existente ? existente.venceEn : (Date.now() + (3 * 24 * 60 * 60 * 1000));
+    let planTexto = existente ? existente.planTexto : 'Prueba gratuita (3 días)';
+
+    if (codigo) {
+      if (!CODIGOS_PLAN[codigo]) {
+        alert('Código no reconocido. Solicita tu código de activación por WhatsApp tras el pago.');
+        return;
+      }
+      const dias = CODIGOS_PLAN[codigo];
+      const base = Math.max(Date.now(), venceEn);
+      venceEn = base + (dias * 24 * 60 * 60 * 1000);
+      planTexto = dias === 30 ? 'Plan 1 Mes ($5.00)' : 'Plan 3 Meses ($12.00)';
+    }
+
+    const data = { nombre, cedula, venceEn, planTexto };
+    localStorage.setItem('vcp_registro', JSON.stringify(data));
+    document.getElementById('regCodigo').value = '';
+    verificarVigencia();
+    alert(`✅ Acceso guardado: ${planTexto}.`);
+  }
+
+  function activarConCodigo(inputId) {
+    const codigo = document.getElementById(inputId).value.trim().toUpperCase();
+    if (!CODIGOS_PLAN[codigo]) {
+      alert('Código no válido. Escríbenos por WhatsApp al 50767718686 para recibir tu activación.');
+      return;
+    }
+    const dias = CODIGOS_PLAN[codigo];
+    const reg = JSON.parse(localStorage.getItem('vcp_registro') || '{"nombre":"Conductor","cedula":"Registrado"}');
+    const base = Math.max(Date.now(), reg.venceEn || Date.now());
+    reg.venceEn = base + (dias * 24 * 60 * 60 * 1000);
+    reg.planTexto = dias === 30 ? 'Plan 1 Mes ($5.00)' : 'Plan 3 Meses ($12.00)';
+    localStorage.setItem('vcp_registro', JSON.stringify(reg));
+    document.getElementById(inputId).value = '';
+    verificarVigencia();
+    alert(`✅ Suscripción activada (${reg.planTexto}).`);
+  }
+
+  function verificarVigencia() {
+    const yappy = localStorage.getItem('vcp_yappy');
+    const wa = localStorage.getItem('vcp_wa');
+    if (yappy) document.getElementById('yappyCuenta').value = yappy;
+    if (wa) document.getElementById('waNumero').value = wa;
+    actualizarEnlaceWhatsApp();
+
+    const reg = JSON.parse(localStorage.getItem('vcp_registro') || 'null');
+    const banner = document.getElementById('bannerPrueba');
+    const bloqueo = document.getElementById('bloqueoAcceso');
+    const est = document.getElementById('regEstado');
+
+    if (!reg) {
+      banner.className = 'trial-banner';
+      banner.textContent = '🎁 3 días de prueba gratis • Regístrate o activa por Yappy ($5 / $12)';
+      bloqueo.style.display = 'none';
+      return;
+    }
+
+    document.getElementById('regNombre').value = reg.nombre;
+    document.getElementById('regCedula').value = reg.cedula;
+    document.getElementById('regAcepto').checked = true;
+
+    const msRestantes = (reg.venceEn || 0) - Date.now();
+    const diasRestantes = Math.ceil(msRestantes / (1000 * 60 * 60 * 24));
+    est.style.display = 'block';
+
+    if (msRestantes > 0) {
+      banner.className = 'trial-banner';
+      banner.textContent = `✅ ${reg.planTexto} • ${diasRestantes} día(s) restantes • ${reg.nombre}`;
+      est.innerHTML = `✅ <strong>Conductor:</strong> ${reg.nombre} (${reg.cedula})<br><strong>Estado:</strong> ${reg.planTexto} — <strong>${diasRestantes} día(s)</strong> restantes.`;
+      bloqueo.style.display = 'none';
+    } else {
+      banner.className = 'trial-banner expired';
+      banner.textContent = `🔒 Acceso vencido para ${reg.nombre} • Renueva por Yappy ($5 / $12)`;
+      est.innerHTML = `🔒 <strong>Vigencia finalizada</strong> para ${reg.nombre}. Renueva tu plan de $5 (1 mes) o $12 (3 meses) por Yappy al 63507183.`;
+      bloqueo.style.display = 'block';
+    }
+  }
+
+  function guardarYappy() {
+    localStorage.setItem('vcp_yappy', document.getElementById('yappyCuenta').value);
+  }
+
+  function actualizarEnlaceWhatsApp() {
+    const raw = document.getElementById('waNumero').value.replace(/\D/g, '') || '50767718686';
+    localStorage.setItem('vcp_wa', raw);
+    const destino = `https://wa.me/${raw}?text=Hola%2C%20quiero%20activar%20Viaja%20Claro`;
+
+    document.getElementById('textoPromo').textContent =
+      `🚀 *VIAJA CLARO*\n\n` +
+      `Evalúa tus ofertas de *inDrive* y *SerVIP* (contraoferta) y revisa en segundos si conviene aceptar o dejar tus burbujas de *Uber* y *DiDi* con cálculo aproximado según tu vehículo (sedán, SUV o carro grande de 5+ pasajeros).\n\n` +
+      `🎁 *3 días de prueba gratis* • Luego *$5.00 (1 mes)* o *$12.00 (3 meses seguidos)* por Yappy al *63507183*.\n\n` +
+      `📲 Escríbeme aquí para activar:\n${destino}`;
+  }
+
+  function irAPagosWhatsApp() {
+    const raw = document.getElementById('waNumero').value.replace(/\D/g, '') || '50767718686';
+    window.open(`https://wa.me/${raw}?text=${encodeURIComponent('Hola, quiero activar/renovar Viaja Claro por Yappy al 63507183.')}`, '_blank', 'noopener,noreferrer');
+  }
+
+  function copiarComprobantePago() {
+    const reg = JSON.parse(localStorage.getItem('vcp_registro') || 'null');
+    const nombre = reg ? reg.nombre : (document.getElementById('regNombre').value.trim() || 'Conductor');
+    const cedula = reg ? reg.cedula : (document.getElementById('regCedula').value.trim() || 'Sin cédula');
+    const yappy = document.getElementById('yappyCuenta').value;
+
+    const msg = `👋 Hola, quiero activar/renovar *Viaja Claro*:\n` +
+      `👤 Nombre: ${nombre}\n` +
+      `🪪 Cédula / ID: ${cedula}\n` +
+      `💳 Plan: [ ] $5.00 (1 mes)  /  [ ] $12.00 (3 meses seguidos)\n` +
+      `📲 ${yappy}\n` +
+      `✅ Acepto condiciones de uso (cálculos aproximados y orientativos).`;
+
+    navigator.clipboard.writeText(msg).then(() => {
+      alert('📋 Mensaje copiado. Pégalo en WhatsApp junto con tu comprobante de Yappy.');
+    });
+  }
+
+  function copiarPromo() {
+    const texto = document.getElementById('textoPromo').textContent;
+    navigator.clipboard.writeText(texto).then(() => {
+      alert('📣 Texto con enlace a WhatsApp copiado.');
+    });
+  }
+
+  cargarVehiculo();
+  verificarVigencia();
+  evaluarViaje();
+</script>
+</body>
+</html>
